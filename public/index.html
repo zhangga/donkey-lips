@@ -1,0 +1,1725 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>驴唇不对马嘴 · AI 荒谬项目评审室</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F4F9;
+      --border: #E2E6EE;
+      --border-strong: #CBD3E1;
+      --ink: #141923;
+      --ink-secondary: #5A6475;
+      --ink-muted: #8490A4;
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --danger: #DC2626;
+      --danger-hover: #B91C1C;
+      --ok: #0F766E;
+      --warn: #B45309;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--canvas);
+    }
+
+    /* Header */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    .status-pill.running {
+      background: #ECFDF5;
+      color: #065F46;
+    }
+
+    .status-pill.running .status-dot {
+      background: #10B981;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .status-pill.summarizing {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .status-pill.summarizing .status-dot {
+      background: #D97706;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .telemetry {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .telemetry { display: none; }
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-weight: 500;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      color: var(--primary);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    button.btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    /* Settings Drawer */
+    .drawer {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: none;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input, .field select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .personas-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .persona-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .persona-chip.enabled {
+      color: var(--ink);
+      border-color: var(--chip-color, var(--primary));
+      background: var(--chip-bg, #EFF6FF);
+      font-weight: 600;
+    }
+
+    .persona-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--chip-color, var(--ink-muted));
+    }
+
+    .drawer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      flex-shrink: 0;
+      padding: 9px 16px;
+      background: #FEF2F2;
+      border-bottom: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    /* Chat Stage */
+    .stage {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 24px;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+
+    .launch-card {
+      max-width: 620px;
+      margin: 24px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 22px 20px;
+    }
+
+    .launch-card h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .launch-desc {
+      margin: 0 0 16px;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+    }
+
+    .topic-input {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    .topic-input:focus {
+      background: var(--surface);
+    }
+
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 16px;
+    }
+
+    .sample-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+    }
+
+    .sample-chip:hover {
+      background: #E7ECF5;
+      color: var(--ink);
+    }
+
+    .chaos-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      background: var(--canvas);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .chaos-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .chaos-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .chaos-steps {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .chaos-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .chaos-btn.selected {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .launch-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .roster-preview {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .avatar-stack {
+      display: inline-flex;
+    }
+
+    .avatar-mini {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--surface);
+      margin-left: -5px;
+    }
+
+    .avatar-mini:first-child { margin-left: 0; }
+
+    /* Messages */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .topic-notice {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .topic-notice-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .topic-notice-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .msg-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-card {
+      flex: 1;
+      min-width: 0;
+      max-width: 88%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent, var(--border-strong));
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+    }
+
+    .msg-row.user .msg-card {
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+      border-left: 1px solid #C7D2FE;
+      border-right: 3px solid var(--primary);
+      max-width: 78%;
+    }
+
+    .msg-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .msg-author {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .msg-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--accent, var(--ink));
+    }
+
+    .msg-role {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .msg-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .msg-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background: var(--primary);
+      vertical-align: -2px;
+      margin-left: 3px;
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .msg-debug {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      align-items: center;
+    }
+
+    body.hide-debug .msg-debug {
+      display: none;
+    }
+
+    .debug-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .debug-disruption {
+      color: var(--warn);
+      font-weight: 500;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      margin-top: 8px;
+      background: #FFFDF7;
+      border: 1px solid #F5D08A;
+      border-left: 4px solid #D97706;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .summary-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #92400E;
+    }
+
+    .summary-body {
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    /* Floating jump-to-bottom button */
+    .jump-bottom {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      display: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      box-shadow: 0 4px 12px rgba(20, 25, 35, 0.16);
+      z-index: 15;
+    }
+
+    .jump-bottom.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Bottom Control Bar */
+    .bottombar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 780px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .control-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13.5px;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .control-input:focus {
+      background: var(--surface);
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .live-chaos-select {
+      padding: 7px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Runs Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 35, 0.35);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(640px, 100%);
+      max-height: 80vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 12px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .run-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .run-item:hover {
+      background: var(--canvas);
+    }
+
+    .run-preview {
+      margin-top: 8px;
+      padding: 12px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 44vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">驴</div>
+        <div class="brand-title">驴唇不对马嘴</div>
+        <div id="statusPill" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="statusText">待命</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="telemetry" class="telemetry">0 轮</span>
+        <button id="btnShare" title="复制局域网访问链接发给同事一起看">分享</button>
+        <button id="btnDebug" class="active" title="显示每个 AI 的失真视野与歪楼策略卡">透视</button>
+        <button id="btnRuns" title="查看保存的会议记录">记录</button>
+        <button id="btnSettings" title="切换模型、疯癫度与参会角色">设置</button>
+      </div>
+    </header>
+
+    <section id="settingsDrawer" class="drawer">
+      <div class="drawer-grid">
+        <div class="field">
+          <label for="cfgDriver">AI 驱动后端</label>
+          <select id="cfgDriver">
+            <option value="claude-cli">Claude CLI（本机 claude -p，免 Key）</option>
+            <option value="openai-compat">OpenAI 兼容（Ollama / DeepSeek / OpenRouter）</option>
+            <option value="anthropic">Anthropic Messages API</option>
+            <option value="mock">Mock 离线演示模式</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgModel">模型名称</label>
+          <input id="cfgModel" type="text" value="haiku" placeholder="haiku / sonnet / deepseek-chat" />
+        </div>
+        <div class="field">
+          <label for="cfgDelay">发言间隔（毫秒）</label>
+          <input id="cfgDelay" type="number" min="200" max="15000" step="200" value="1200" />
+        </div>
+        <div class="field">
+          <label for="cfgTemp">Temperature（API 模式）</label>
+          <input id="cfgTemp" type="number" min="0" max="1.8" step="0.1" value="1.1" />
+        </div>
+        <div class="field" id="fieldBaseUrl" style="display:none;">
+          <label for="cfgBaseUrl">API Base URL</label>
+          <input id="cfgBaseUrl" type="text" placeholder="http://localhost:11434/v1" />
+        </div>
+        <div class="field" id="fieldApiKey" style="display:none;">
+          <label for="cfgApiKey">API Key（可选，留空读环境变量）</label>
+          <input id="cfgApiKey" type="password" placeholder="sk-..." />
+        </div>
+      </div>
+
+      <div class="personas-bar" id="personasBar"></div>
+
+      <div class="drawer-footer">
+        <span>提示：在左侧 Claude Code 修改 <code>config/personas.json</code> 或 <code>config/tactics.json</code> 后点右侧即可热重载。</span>
+        <div style="display:flex;gap:6px;">
+          <button id="btnReload">热重载配置</button>
+          <button id="btnCloseDrawer">收起</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="errorBanner" class="error-banner">
+      <span id="errorText"></span>
+      <button id="btnDismissError">关闭</button>
+    </div>
+
+    <main id="stage" class="stage">
+      <div id="launchCard" class="launch-card">
+        <h1>把一个正经项目丢进这群人里</h1>
+        <p class="launch-desc">
+          每个角色都由独立 AI 驱动，发自内心以为自己在认真推进项目，但互相之间信息错位、答非所问、越聊越离谱——直到你亲自喊停。
+        </p>
+
+        <textarea
+          id="topicInput"
+          class="topic-input"
+          placeholder="输入你想让他们讨论的项目，例如：帮我规划一个校园二手书交易小程序，下个月上线"
+        ></textarea>
+
+        <div class="sample-row" id="sampleRow">
+          <button class="sample-chip" data-topic="做一个支持语音下单的社区外卖小程序">外卖小程序</button>
+          <button class="sample-chip" data-topic="给 200 人公司设计一套 AI 绩效考核系统">AI 绩效考核</button>
+          <button class="sample-chip" data-topic="开发一款给宠物猫相亲的社交 App">猫咪相亲 App</button>
+          <button class="sample-chip" data-topic="重构一套跑了十年的祖传支付系统">重构祖传支付</button>
+        </div>
+
+        <div class="chaos-row">
+          <div>
+            <div class="chaos-label">疯癫度（上下文失真级别）</div>
+            <div id="chaosDesc" class="chaos-sub">3 级 · 经典驴唇不对马嘴：隐藏原议题，只看近两句并抓边缘词跑偏</div>
+          </div>
+          <div class="chaos-steps" id="launchChaosSteps">
+            <button class="chaos-btn" data-level="1">1</button>
+            <button class="chaos-btn" data-level="2">2</button>
+            <button class="chaos-btn selected" data-level="3">3</button>
+            <button class="chaos-btn" data-level="4">4</button>
+            <button class="chaos-btn" data-level="5">5</button>
+          </div>
+        </div>
+
+        <div class="launch-footer">
+          <div class="roster-preview">
+            <div id="avatarStack" class="avatar-stack"></div>
+            <span id="rosterLabel">6 位参会 AI 就绪</span>
+          </div>
+          <button id="btnStart" class="btn-primary">开始开会</button>
+        </div>
+      </div>
+
+      <div id="feed" class="feed" style="display:none;"></div>
+    </main>
+
+    <button id="btnJumpBottom" class="jump-bottom">有新发言 ↓</button>
+
+    <footer id="bottombar" class="bottombar" style="display:none;">
+      <div id="runningControls" class="control-row" style="display:none;">
+        <input
+          id="interjectInput"
+          class="control-input"
+          type="text"
+          placeholder="插一句嘴试图拉回正题，看他们怎么瞬间带偏……"
+        />
+        <button id="btnInterject">插话</button>
+        <select id="liveChaos" class="live-chaos-select" title="实时调整下一轮的疯癫度">
+          <option value="1">疯癫 1</option>
+          <option value="2">疯癫 2</option>
+          <option value="3" selected>疯癫 3</option>
+          <option value="4">疯癫 4</option>
+          <option value="5">疯癫 5</option>
+        </select>
+        <label class="inline-check" title="停止时让主持人出一份一本正经的离谱会议纪要">
+          <input id="chkSummary" type="checkbox" checked />
+          出纪要
+        </label>
+        <button id="btnStop" class="btn-danger">停止开会</button>
+      </div>
+
+      <div id="summarizingControls" class="control-row" style="display:none;justify-content:space-between;">
+        <span style="font-size:13px;color:var(--ink-secondary);">主持人正在一本正经炮制离谱会议纪要……</span>
+        <button id="btnForceStop" class="btn-danger">立即结束</button>
+      </div>
+
+      <div id="stoppedControls" class="control-row" style="display:none;">
+        <input
+          id="restartTopicInput"
+          class="control-input"
+          type="text"
+          placeholder="输入新项目议题再开一局，或直接点继续重开……"
+        />
+        <button id="btnCopyTranscript">复制记录</button>
+        <button id="btnRestart" class="btn-primary">新开一局</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="runsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span>历史实验记录（runs/）</span>
+        <button id="btnCloseRuns">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div id="runsList"></div>
+        <div id="runPreview" class="run-preview" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CHAOS_LABELS = {
+      1: '1 级 · 轻度跑偏：还记得原议题，但每个人只盯着自己的古怪执念',
+      2: '2 级 · 明显歪楼：隐约记得主题，每轮强行套用歪楼策略卡',
+      3: '3 级 · 经典驴唇不对马嘴：隐藏原议题，只看近两句并抓边缘词跑偏',
+      4: '4 级 · 信号严重断续：只听清上一句残片 + 突发会议室搅局事件',
+      5: '5 级 · 彻底胡言乱语：全员失聪式碎片接龙，一本正经天马行空',
+    };
+
+    const appState = {
+      status: 'idle',
+      topic: '',
+      chaos: 3,
+      driver: 'claude-cli',
+      model: 'haiku',
+      temperature: 1.1,
+      apiBaseUrl: '',
+      turnDelayMs: 1200,
+      personas: [],
+      enabledPersonas: [],
+      messages: [],
+      summary: null,
+      stats: { turns: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
+      shareUrl: '',
+      showDebug: true,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const stage = $('stage');
+    const feed = $('feed');
+    let stickToBottom = true;
+
+    function showToast(text) {
+      const el = $('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        $('errorBanner').classList.remove('visible');
+        return;
+      }
+      $('errorText').textContent = msg;
+      $('errorBanner').classList.add('visible');
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleTimeString('zh-CN', { hour12: false });
+    }
+
+    function isNearBottom() {
+      return stage.scrollHeight - stage.scrollTop - stage.clientHeight < 90;
+    }
+
+    function scrollToBottom(force = false) {
+      if (force || stickToBottom) {
+        stage.scrollTop = stage.scrollHeight;
+        $('btnJumpBottom').classList.remove('visible');
+      } else {
+        $('btnJumpBottom').classList.add('visible');
+      }
+    }
+
+    stage.addEventListener('scroll', () => {
+      stickToBottom = isNearBottom();
+      if (stickToBottom) {
+        $('btnJumpBottom').classList.remove('visible');
+      }
+    });
+
+    $('btnJumpBottom').addEventListener('click', () => {
+      stickToBottom = true;
+      scrollToBottom(true);
+    });
+
+    function syncDriverFields() {
+      const driver = $('cfgDriver').value;
+      const showApi = driver === 'openai-compat' || driver === 'anthropic';
+      $('fieldBaseUrl').style.display = showApi ? 'flex' : 'none';
+      $('fieldApiKey').style.display = showApi ? 'flex' : 'none';
+      if (driver === 'claude-cli' && (!$('cfgModel').value || $('cfgModel').value === 'gpt-4o-mini')) {
+        $('cfgModel').value = 'haiku';
+      } else if (driver === 'openai-compat' && $('cfgModel').value === 'haiku') {
+        $('cfgModel').value = 'gpt-4o-mini';
+      }
+    }
+
+    function updateStatusUI() {
+      const pill = $('statusPill');
+      const text = $('statusText');
+      pill.className = 'status-pill';
+      if (appState.status === 'running') {
+        pill.classList.add('running');
+        text.textContent = `开会中 · 第 ${appState.stats.turns} 轮`;
+      } else if (appState.status === 'stopping') {
+        pill.classList.add('summarizing');
+        text.textContent = '正在休会…';
+      } else if (appState.status === 'summarizing') {
+        pill.classList.add('summarizing');
+        text.textContent = '写离谱纪要中…';
+      } else if (appState.status === 'stopped') {
+        text.textContent = `已休会 · 共 ${appState.stats.turns} 轮`;
+      } else {
+        text.textContent = '待命';
+      }
+
+      const tokens = (appState.stats.inputTokens || 0) + (appState.stats.outputTokens || 0);
+      const cost = appState.stats.costUsd || 0;
+      const parts = [`${appState.stats.turns} 轮`];
+      if (tokens > 0) parts.push(`${tokens.toLocaleString()} tok`);
+      if (cost > 0) parts.push(`$${cost.toFixed(4)}`);
+      $('telemetry').textContent = parts.join(' · ');
+
+      const hasSession = appState.messages.length > 0;
+      $('launchCard').style.display = hasSession ? 'none' : 'block';
+      feed.style.display = hasSession ? 'flex' : 'none';
+      $('bottombar').style.display = hasSession ? 'block' : 'none';
+
+      $('runningControls').style.display = appState.status === 'running' ? 'flex' : 'none';
+      $('summarizingControls').style.display =
+        appState.status === 'summarizing' || appState.status === 'stopping' ? 'flex' : 'none';
+      $('stoppedControls').style.display = appState.status === 'stopped' ? 'flex' : 'none';
+
+      $('liveChaos').value = String(appState.chaos);
+      if (appState.status === 'stopped' && !$('restartTopicInput').value && appState.topic) {
+        $('restartTopicInput').placeholder = `新议题（留空则沿用：${appState.topic.slice(0, 22)}）`;
+      }
+    }
+
+    function renderPersonasConfig() {
+      const bar = $('personasBar');
+      bar.innerHTML = '';
+      const stack = $('avatarStack');
+      stack.innerHTML = '';
+
+      let enabledCount = 0;
+      for (const p of appState.personas) {
+        const enabled = appState.enabledPersonas.includes(p.id);
+        if (enabled) enabledCount++;
+
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `persona-chip ${enabled ? 'enabled' : ''}`;
+        chip.style.setProperty('--chip-color', p.color);
+        chip.style.setProperty('--chip-bg', p.bg);
+        chip.innerHTML = `<span class="persona-chip-dot"></span><span>${p.name}</span><span style="opacity:.7">${p.title}</span>`;
+        chip.addEventListener('click', () => togglePersona(p.id));
+        bar.appendChild(chip);
+
+        if (enabled) {
+          const mini = document.createElement('span');
+          mini.className = 'avatar-mini';
+          mini.style.background = p.color;
+          mini.title = `${p.name}（${p.title}）`;
+          mini.textContent = p.avatar;
+          stack.appendChild(mini);
+        }
+      }
+      $('rosterLabel').textContent = `${enabledCount} 位参会 AI 就绪`;
+    }
+
+    async function togglePersona(id) {
+      const set = new Set(appState.enabledPersonas);
+      if (set.has(id)) {
+        if (set.size <= 2) {
+          showToast('至少保留 2 位参会角色');
+          return;
+        }
+        set.delete(id);
+      } else {
+        set.add(id);
+      }
+      appState.enabledPersonas = [...set];
+      renderPersonasConfig();
+      if (appState.status === 'running') {
+        await apiPost('/api/config', { enabledPersonas: appState.enabledPersonas });
+      }
+    }
+
+    function createMessageElement(msg) {
+      if (msg.role === 'topic') {
+        const box = document.createElement('div');
+        box.className = 'topic-notice';
+        box.dataset.msgId = msg.id;
+        box.innerHTML = `
+          <div class="topic-notice-meta">
+            <span>【项目立项议题】发起人提出</span>
+            <span>${formatTime(msg.createdAt)}</span>
+          </div>
+          <div class="topic-notice-text"></div>
+        `;
+        box.querySelector('.topic-notice-text').textContent = msg.text;
+        return box;
+      }
+
+      const row = document.createElement('div');
+      row.className = `msg-row ${msg.role}`;
+      row.dataset.msgId = msg.id;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'msg-avatar';
+      avatar.style.background = msg.color || '#1D4ED8';
+      avatar.textContent = msg.avatar || 'AI';
+
+      const card = document.createElement('div');
+      card.className = 'msg-card';
+      card.style.setProperty('--accent', msg.color || '#1D4ED8');
+
+      const head = document.createElement('div');
+      head.className = 'msg-head';
+
+      const author = document.createElement('div');
+      author.className = 'msg-author';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'msg-name';
+      nameEl.textContent = msg.speakerName;
+      const roleEl = document.createElement('span');
+      roleEl.className = 'msg-role';
+      roleEl.textContent = msg.speakerTitle || '';
+      author.append(nameEl, roleEl);
+
+      const meta = document.createElement('span');
+      meta.className = 'msg-meta';
+      meta.textContent = formatMsgMeta(msg);
+
+      head.append(author, meta);
+
+      const body = document.createElement('div');
+      body.className = 'msg-body';
+      renderBodyWithCursor(body, msg.text, msg.streaming);
+
+      card.append(head, body);
+
+      if (msg.role === 'ai' && msg.debug) {
+        const dbg = document.createElement('div');
+        dbg.className = 'msg-debug';
+        const badge = document.createElement('span');
+        badge.className = 'debug-badge';
+        badge.textContent = `歪楼卡：${msg.debug.tacticName}`;
+        const ctx = document.createElement('span');
+        ctx.textContent = `视野：${msg.debug.visibleContext}`;
+        dbg.append(badge, ctx);
+        if (msg.debug.disruption) {
+          const dis = document.createElement('span');
+          dis.className = 'debug-disruption';
+          dis.textContent = msg.debug.disruption;
+          dbg.append(dis);
+        }
+        card.append(dbg);
+      }
+
+      row.append(avatar, card);
+      return row;
+    }
+
+    function formatMsgMeta(msg) {
+      const parts = [];
+      if (msg.turn) parts.push(`#${msg.turn}`);
+      if (msg.durationMs) parts.push(`${(msg.durationMs / 1000).toFixed(1)}s`);
+      parts.push(formatTime(msg.createdAt));
+      return parts.join(' · ');
+    }
+
+    function renderBodyWithCursor(el, text, streaming) {
+      el.textContent = text || (streaming ? '正在酝酿一本正经的胡话…' : '');
+      if (streaming) {
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        el.appendChild(cursor);
+      }
+    }
+
+    function ensureSummaryElement(summary) {
+      let card = feed.querySelector('.summary-card');
+      if (!card) {
+        card = document.createElement('div');
+        card.className = 'summary-card';
+        card.innerHTML = `
+          <div class="summary-head">
+            <span class="summary-title"></span>
+            <button type="button" class="btn-copy-summary">复制纪要</button>
+          </div>
+          <div class="summary-body"></div>
+        `;
+        card.querySelector('.btn-copy-summary').addEventListener('click', () => {
+          copyText(appState.summary?.text || '');
+          showToast('已复制离谱会议纪要');
+        });
+        feed.appendChild(card);
+      }
+      card.querySelector('.summary-title').textContent = `《离谱会议纪要》 · ${summary.speakerName}`;
+      const body = card.querySelector('.summary-body');
+      renderBodyWithCursor(body, summary.text, appState.status === 'summarizing');
+    }
+
+    function renderAllMessages() {
+      feed.innerHTML = '';
+      for (const msg of appState.messages) {
+        feed.appendChild(createMessageElement(msg));
+      }
+      if (appState.summary) {
+        ensureSummaryElement(appState.summary);
+      }
+      scrollToBottom(true);
+    }
+
+    function applySnapshot(snap) {
+      appState.status = snap.status || 'idle';
+      appState.topic = snap.topic || '';
+      appState.chaos = snap.chaos || 3;
+      appState.driver = snap.driver || 'claude-cli';
+      appState.model = snap.model || 'haiku';
+      appState.temperature = snap.temperature ?? 1.1;
+      appState.apiBaseUrl = snap.apiBaseUrl || '';
+      appState.turnDelayMs = snap.turnDelayMs || 1200;
+      appState.personas = snap.personas || [];
+      appState.enabledPersonas = snap.enabledPersonas || appState.personas.map((p) => p.id);
+      appState.messages = snap.messages || [];
+      appState.summary = snap.summary || null;
+      appState.stats = snap.stats || { turns: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
+      if (snap.shareUrl) {
+        appState.shareUrl = snap.shareUrl;
+        $('btnShare').title = `复制局域网链接：${snap.shareUrl}`;
+      }
+
+      $('cfgDriver').value = appState.driver;
+      $('cfgModel').value = appState.model;
+      $('cfgDelay').value = String(appState.turnDelayMs);
+      $('cfgTemp').value = String(appState.temperature);
+      $('cfgBaseUrl').value = appState.apiBaseUrl;
+      syncDriverFields();
+      setLaunchChaosUI(appState.chaos);
+      renderPersonasConfig();
+      renderAllMessages();
+      updateStatusUI();
+      if (snap.lastError) showError(snap.lastError);
+    }
+
+    function setLaunchChaosUI(level) {
+      appState.chaos = Number(level) || 3;
+      $('chaosDesc').textContent = CHAOS_LABELS[appState.chaos] || '';
+      document.querySelectorAll('#launchChaosSteps .chaos-btn').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.level) === appState.chaos);
+      });
+    }
+
+    async function apiPost(url, body = {}) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `请求失败 (${res.status})`);
+      }
+      return data;
+    }
+
+    async function startDiscussion(topicText) {
+      const topic = (topicText || '').trim();
+      if (!topic) {
+        showToast('请先输入一个项目议题');
+        $('topicInput').focus();
+        return;
+      }
+      showError('');
+      stickToBottom = true;
+      try {
+        await apiPost('/api/start', {
+          topic,
+          chaos: appState.chaos,
+          driver: $('cfgDriver').value,
+          model: $('cfgModel').value.trim(),
+          turnDelayMs: Number($('cfgDelay').value) || 1200,
+          temperature: Number($('cfgTemp').value) || 1.1,
+          apiBaseUrl: $('cfgBaseUrl').value.trim(),
+          apiKey: $('cfgApiKey').value.trim(),
+          enabledPersonas: appState.enabledPersonas,
+        });
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    // Wire UI Events
+    $('btnShare').addEventListener('click', () => {
+      const url = appState.shareUrl || window.location.origin;
+      copyText(url);
+      showToast(`已复制局域网链接：${url}`);
+    });
+
+    $('btnDebug').addEventListener('click', () => {
+      appState.showDebug = !appState.showDebug;
+      document.body.classList.toggle('hide-debug', !appState.showDebug);
+      $('btnDebug').classList.toggle('active', appState.showDebug);
+    });
+
+    $('btnSettings').addEventListener('click', () => {
+      const open = $('settingsDrawer').classList.toggle('open');
+      $('btnSettings').classList.toggle('active', open);
+    });
+    $('btnCloseDrawer').addEventListener('click', () => {
+      $('settingsDrawer').classList.remove('open');
+      $('btnSettings').classList.remove('active');
+    });
+
+    $('cfgDriver').addEventListener('change', syncDriverFields);
+
+    $('cfgDelay').addEventListener('change', async () => {
+      if (appState.status === 'running') {
+        await apiPost('/api/config', { turnDelayMs: Number($('cfgDelay').value) || 1200 });
+        showToast('已更新发言间隔');
+      }
+    });
+
+    $('btnReload').addEventListener('click', async () => {
+      try {
+        await apiPost('/api/reload');
+        showToast('已热重载角色与歪楼策略配置');
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    $('btnDismissError').addEventListener('click', () => showError(''));
+
+    $('sampleRow').addEventListener('click', (e) => {
+      const btn = e.target.closest('.sample-chip');
+      if (!btn) return;
+      $('topicInput').value = btn.dataset.topic;
+      $('topicInput').focus();
+    });
+
+    $('launchChaosSteps').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chaos-btn');
+      if (!btn) return;
+      setLaunchChaosUI(btn.dataset.level);
+    });
+
+    $('btnStart').addEventListener('click', () => startDiscussion($('topicInput').value));
+    $('topicInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        startDiscussion($('topicInput').value);
+      }
+    });
+
+    async function sendInterjection() {
+      const input = $('interjectInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      try {
+        await apiPost('/api/interject', { text });
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    $('btnInterject').addEventListener('click', sendInterjection);
+    $('interjectInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendInterjection();
+      }
+    });
+
+    $('liveChaos').addEventListener('change', async () => {
+      const level = Number($('liveChaos').value);
+      setLaunchChaosUI(level);
+      try {
+        await apiPost('/api/config', { chaos: level });
+        showToast(`下一轮起切到疯癫度 ${level}`);
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    $('btnStop').addEventListener('click', async () => {
+      try {
+        await apiPost('/api/stop', { generateSummary: $('chkSummary').checked });
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    $('btnForceStop').addEventListener('click', async () => {
+      try {
+        await apiPost('/api/stop', { generateSummary: false });
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    $('btnRestart').addEventListener('click', () => {
+      const next = $('restartTopicInput').value.trim() || appState.topic;
+      $('restartTopicInput').value = '';
+      startDiscussion(next);
+    });
+
+    $('restartTopicInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('btnRestart').click();
+      }
+    });
+
+    $('btnCopyTranscript').addEventListener('click', () => {
+      const lines = [`# 驴唇不对马嘴会议记录：${appState.topic}`, ''];
+      for (const m of appState.messages) {
+        lines.push(`**${m.speakerName}**：${m.text}`);
+      }
+      if (appState.summary?.text) {
+        lines.push('', `## 离谱会议纪要`, appState.summary.text);
+      }
+      copyText(lines.join('\n'));
+      showToast('已复制完整 Markdown 会议记录');
+    });
+
+    // History modal
+    $('btnRuns').addEventListener('click', async () => {
+      $('runsModal').classList.add('open');
+      $('runPreview').style.display = 'none';
+      const list = $('runsList');
+      list.innerHTML = '<div style="color:var(--ink-secondary);font-size:13px;">加载中…</div>';
+      try {
+        const res = await fetch('/api/runs');
+        const { runs } = await res.json();
+        if (!runs || runs.length === 0) {
+          list.innerHTML = '<div style="color:var(--ink-secondary);font-size:13px;">还没有保存过实验记录，先开一局吧。</div>';
+          return;
+        }
+        list.innerHTML = '';
+        for (const r of runs) {
+          const item = document.createElement('div');
+          item.className = 'run-item';
+          item.innerHTML = `
+            <div>
+              <div style="font-weight:600;font-size:13.5px;"></div>
+              <div style="font-size:11.5px;color:var(--ink-secondary);">${r.file}</div>
+            </div>
+            <span style="font-size:12px;color:var(--primary);">查看</span>
+          `;
+          item.querySelector('div > div').textContent = r.topic;
+          item.addEventListener('click', async () => {
+            const md = await (await fetch(`/api/runs/${encodeURIComponent(r.file)}`)).text();
+            $('runPreview').textContent = md;
+            $('runPreview').style.display = 'block';
+          });
+          list.appendChild(item);
+        }
+      } catch (err) {
+        list.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`;
+      }
+    });
+
+    $('btnCloseRuns').addEventListener('click', () => $('runsModal').classList.remove('open'));
+    $('runsModal').addEventListener('click', (e) => {
+      if (e.target === $('runsModal')) $('runsModal').classList.remove('open');
+    });
+
+    // Connect SSE stream
+    function connectSSE() {
+      const es = new EventSource('/api/events');
+
+      es.addEventListener('snapshot', (e) => {
+        applySnapshot(JSON.parse(e.data));
+      });
+
+      es.addEventListener('session_started', (e) => {
+        const { snapshot } = JSON.parse(e.data);
+        showError('');
+        applySnapshot(snapshot);
+      });
+
+      es.addEventListener('config_reloaded', (e) => {
+        const snap = JSON.parse(e.data);
+        appState.personas = snap.personas;
+        appState.enabledPersonas = snap.enabledPersonas;
+        renderPersonasConfig();
+      });
+
+      es.addEventListener('config_updated', (e) => {
+        const patch = JSON.parse(e.data);
+        if (patch.chaos) setLaunchChaosUI(patch.chaos);
+        if (patch.enabledPersonas) {
+          appState.enabledPersonas = patch.enabledPersonas;
+          renderPersonasConfig();
+        }
+        updateStatusUI();
+      });
+
+      es.addEventListener('user_message', (e) => {
+        const { message } = JSON.parse(e.data);
+        appState.messages.push(message);
+        feed.appendChild(createMessageElement(message));
+        scrollToBottom();
+      });
+
+      es.addEventListener('turn_start', (e) => {
+        const { message } = JSON.parse(e.data);
+        appState.messages.push(message);
+        feed.appendChild(createMessageElement(message));
+        scrollToBottom();
+      });
+
+      es.addEventListener('turn_delta', (e) => {
+        const { id, delta } = JSON.parse(e.data);
+        const msg = appState.messages.find((m) => m.id === id);
+        if (!msg) return;
+        msg.text += delta;
+        const row = feed.querySelector(`[data-msg-id="${id}"]`);
+        if (row) {
+          renderBodyWithCursor(row.querySelector('.msg-body'), msg.text, true);
+          scrollToBottom();
+        }
+      });
+
+      es.addEventListener('turn_end', (e) => {
+        const { message, stats } = JSON.parse(e.data);
+        const idx = appState.messages.findIndex((m) => m.id === message.id);
+        if (idx >= 0) appState.messages[idx] = message;
+        if (stats) appState.stats = stats;
+        const row = feed.querySelector(`[data-msg-id="${message.id}"]`);
+        if (row) {
+          renderBodyWithCursor(row.querySelector('.msg-body'), message.text, false);
+          row.querySelector('.msg-meta').textContent = formatMsgMeta(message);
+        }
+        updateStatusUI();
+        scrollToBottom();
+      });
+
+      es.addEventListener('turn_cancelled', (e) => {
+        const { id } = JSON.parse(e.data);
+        appState.messages = appState.messages.filter((m) => m.id !== id);
+        const row = feed.querySelector(`[data-msg-id="${id}"]`);
+        row?.remove();
+      });
+
+      es.addEventListener('summary_start', (e) => {
+        const { summary } = JSON.parse(e.data);
+        appState.summary = summary;
+        appState.status = 'summarizing';
+        ensureSummaryElement(summary);
+        updateStatusUI();
+        scrollToBottom();
+      });
+
+      es.addEventListener('summary_delta', (e) => {
+        const { delta } = JSON.parse(e.data);
+        if (!appState.summary) return;
+        appState.summary.text += delta;
+        ensureSummaryElement(appState.summary);
+        scrollToBottom();
+      });
+
+      es.addEventListener('summary_end', (e) => {
+        const { summary, stats } = JSON.parse(e.data);
+        appState.summary = summary;
+        if (stats) appState.stats = stats;
+        ensureSummaryElement(summary);
+        updateStatusUI();
+        scrollToBottom();
+      });
+
+      es.addEventListener('status', (e) => {
+        const { status } = JSON.parse(e.data);
+        appState.status = status;
+        updateStatusUI();
+      });
+
+      es.addEventListener('session_stopped', (e) => {
+        const data = JSON.parse(e.data);
+        appState.status = 'stopped';
+        if (data.stats) appState.stats = data.stats;
+        if (data.summary) {
+          appState.summary = data.summary;
+          ensureSummaryElement(data.summary);
+        }
+        updateStatusUI();
+        showToast('会议已结束，记录已保存到 runs/');
+      });
+
+      es.addEventListener('error', (e) => {
+        if (e.data) {
+          try {
+            const { message } = JSON.parse(e.data);
+            showError(message);
+          } catch {
+            // SSE transport reconnect event
+          }
+        }
+      });
+    }
+
+    connectSSE();
+  </script>
+</body>
+</html>

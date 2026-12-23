@@ -1,0 +1,13 @@
+{
+  "name": "donkey-lips",
+  "version": "0.1.0",
+  "description": "驴唇不对马嘴：多 AI 角色不停接话、一本正经答非所问的群聊实验场（适配 Claude Code 桌面端 Preview 面板）",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
