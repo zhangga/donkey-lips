@@ -163,6 +163,13 @@ export function createServer({ rootDir = ROOT_DIR, driverFn } = {}) {
         return;
       }
 
+      if (req.method === 'POST' && pathname === '/api/roster/generate') {
+        const body = await readJsonBody(req);
+        const result = await engine.generateRosterPreview(body);
+        sendJson(res, 200, result);
+        return;
+      }
+
       if (req.method === 'POST' && pathname === '/api/start') {
         const body = await readJsonBody(req);
         const snapshot = await engine.start(body);

@@ -10,9 +10,11 @@
 
 ## 核心架构
 
-- `config/personas.json`：参会角色人设与执念滤镜（支持运行时热重载）。
-- `config/tactics.json`：歪楼策略卡、假衔接开头与高疯癫度突发搅局事件（支持运行时热重载）。
-- `src/engine.mjs`：调度循环、上下文失真管道（`chaos 1~5`）、插话队列、优雅停止与离谱会议纪要。
+- `config/chaos-levels.json`：1~10 级疯癫等级矩阵（控制发言严谨度/胡扯风格、上下文视野、策略池与角色相关性权重，支持运行时热重载）。
+- `config/personas.json`：固定预设参会角色人设与执念滤镜（支持运行时热重载，也可作为动态组局的经典外行池）。
+- `config/tactics.json`：分层策略卡（`pseudoRigorous` 伪严谨论证 / `crossDomain` 跨界硬套 / `classic` 经典驴唇 / `unhinged` 高阶发癫）、假衔接开头与突发搅局事件（支持运行时热重载）。
+- `src/roster.mjs`：按话题、参会人数（`2~12`）与疯癫度（`1~10`）模拟角色相关性的动态阵容生成器（含离线/容错话题适配回退）。
+- `src/engine.mjs`：调度循环、10 级上下文失真与分层提示词管道（`chaos 1~10`）、插话队列、优雅停止与风格化会议纪要。
 - `src/drivers/index.mjs`：可插拔流式 AI 驱动（默认 `claude-cli` 直接调用本机 `claude -p`，免配外部 Key；亦支持 `openai-compat` / `anthropic` / `mock`）。
 - `src/server.mjs`：零依赖 Node.js HTTP + SSE 服务端。
 - `public/index.html`：适配桌面端侧边 Preview 面板的实时群聊室。
@@ -22,12 +24,14 @@
 
 当服务已在 `http://127.0.0.1:3456` 运行时，可以直接用 HTTP 接口控制，右侧 Preview 面板会实时同步：
 
+- 预生成按话题与疯癫度定制的角色阵容：`POST http://127.0.0.1:3456/api/roster/generate`
+  - JSON 示例：`{"topic":"证明下黎曼猜想","chaos":1,"participantCount":5,"driver":"claude-cli","model":"haiku"}`
 - 启动新讨论：`POST http://127.0.0.1:3456/api/start`
-  - JSON 示例：`{"topic":"做一个外卖小程序","chaos":3,"driver":"claude-cli","model":"haiku"}`
+  - JSON 示例：`{"topic":"证明下黎曼猜想","chaos":1,"participantCount":5,"rosterMode":"auto","driver":"claude-cli","model":"haiku"}`
 - 发起人中途插话：`POST http://127.0.0.1:3456/api/interject`
-  - JSON 示例：`{"text":"喂，我们不是在做外卖小程序吗，怎么聊到腌咸菜了？"}`
-- 实时调疯癫度：`POST http://127.0.0.1:3456/api/config`
-  - JSON 示例：`{"chaos":5}`
+  - JSON 示例：`{"text":"你们这个引理是不是循环论证啊？"}`
+- 实时调疯癫度（1~10）：`POST http://127.0.0.1:3456/api/config`
+  - JSON 示例：`{"chaos":8}`
 - 热重载修改后的角色/策略配置：`POST http://127.0.0.1:3456/api/reload`
 - 停止会议（并出离谱纪要）：`POST http://127.0.0.1:3456/api/stop`
   - JSON 示例：`{"generateSummary":true}`

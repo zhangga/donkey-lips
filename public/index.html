@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>驴唇不对马嘴 · AI 荒谬项目评审室</title>
+  <title>驴唇不对马嘴 · AI 荒谬研讨室</title>
   <style>
     :root {
       --canvas: #F7F8FA;
@@ -20,6 +20,10 @@
       --danger-hover: #B91C1C;
       --ok: #0F766E;
       --warn: #B45309;
+      --rel-core: #1D4ED8;
+      --rel-adjacent: #0F766E;
+      --rel-unrelated: #D97706;
+      --rel-surreal: #7C3AED;
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
@@ -45,7 +49,7 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       background: var(--canvas);
     }
@@ -121,12 +125,14 @@
       animation: pulse 1.2s ease-in-out infinite;
     }
 
-    .status-pill.summarizing {
+    .status-pill.summarizing,
+    .status-pill.casting {
       background: #FEF3C7;
       color: #92400E;
     }
 
-    .status-pill.summarizing .status-dot {
+    .status-pill.summarizing .status-dot,
+    .status-pill.casting .status-dot {
       background: #D97706;
       animation: pulse 1s ease-in-out infinite;
     }
@@ -151,7 +157,7 @@
       white-space: nowrap;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .telemetry { display: none; }
     }
 
@@ -165,7 +171,7 @@
       border-radius: var(--radius-sm);
       padding: 6px 11px;
       font-weight: 500;
-      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
     }
 
     button:hover:not(:disabled) {
@@ -228,7 +234,7 @@
 
     .drawer-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px 14px;
       margin-bottom: 12px;
     }
@@ -255,13 +261,24 @@
       color: var(--ink);
     }
 
+    .personas-bar-head {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .personas-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
     }
 
     .persona-chip {
@@ -290,6 +307,7 @@
       height: 8px;
       border-radius: 50%;
       background: var(--chip-color, var(--ink-muted));
+      flex-shrink: 0;
     }
 
     .drawer-footer {
@@ -325,18 +343,18 @@
     .stage {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 16px 24px;
+      padding: 16px 16px 24px;
       position: relative;
       scroll-behavior: smooth;
     }
 
     .launch-card {
-      max-width: 620px;
-      margin: 24px auto;
+      max-width: 720px;
+      margin: 12px auto 24px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 22px 22px 20px;
+      padding: 20px 22px 20px;
     }
 
     .launch-card h1 {
@@ -347,14 +365,14 @@
     }
 
     .launch-desc {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       color: var(--ink-secondary);
       font-size: 13.5px;
     }
 
     .topic-input {
       width: 100%;
-      min-height: 76px;
+      min-height: 70px;
       resize: vertical;
       padding: 10px 12px;
       border: 1px solid var(--border-strong);
@@ -374,7 +392,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 10px 0 16px;
+      margin: 9px 0 14px;
     }
 
     .sample-chip {
@@ -391,49 +409,341 @@
       color: var(--ink);
     }
 
-    .chaos-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding: 10px 12px;
+    /* Panel Boxes inside Launch Card */
+    .setup-panel {
+      margin-bottom: 14px;
+      padding: 12px 14px;
       background: var(--canvas);
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
     }
 
-    .chaos-label {
-      font-size: 12.5px;
-      font-weight: 600;
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
       color: var(--ink);
     }
 
-    .chaos-sub {
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
       font-size: 12px;
-      color: var(--ink-secondary);
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--primary);
+      font-variant-numeric: tabular-nums;
     }
 
-    .chaos-steps {
-      display: inline-flex;
-      gap: 4px;
+    .chaos-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+
+    @media (max-width: 520px) {
+      .chaos-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
     }
 
     .chaos-btn {
-      width: 30px;
-      height: 28px;
+      height: 32px;
       padding: 0;
       display: grid;
       place-items: center;
       font-variant-numeric: tabular-nums;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
     }
 
     .chaos-btn.selected {
+      background: var(--lvl-color, var(--ink));
+      color: #FFFFFF;
+      border-color: var(--lvl-color, var(--ink));
+    }
+
+    .chaos-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .chaos-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Participant Count & Mode Controls */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      color: var(--ink-secondary);
+    }
+
+    .mode-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .count-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .stepper-val {
+      min-width: 52px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .count-presets {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .count-chip {
+      padding: 3px 9px;
+      font-size: 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .count-chip.selected {
       background: var(--ink);
       color: #FFFFFF;
       border-color: var(--ink);
+    }
+
+    /* Relevance Simulation Bar */
+    .relevance-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .relevance-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .relevance-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .relevance-sub {
+      color: var(--ink-secondary);
+    }
+
+    .rel-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-muted);
+      gap: 2px;
+      margin-bottom: 7px;
+    }
+
+    .rel-seg {
+      height: 100%;
+      transition: flex-grow 180ms ease;
+    }
+
+    .rel-seg.core { background: var(--rel-core); }
+    .rel-seg.adjacent { background: var(--rel-adjacent); }
+    .rel-seg.unrelated { background: var(--rel-unrelated); }
+    .rel-seg.surreal { background: var(--rel-surreal); }
+
+    .rel-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .rel-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* Previewed Roster Grid inside Launch Card */
+    .preview-roster {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .preview-stale {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+    }
+
+    .roster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--card-color, var(--primary));
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .roster-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .roster-card-id {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .roster-mini-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .roster-card-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roster-card-title {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    .roster-card-reason {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .rel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--pill-color, var(--ink-secondary));
+      background: var(--pill-bg, var(--surface-muted));
+    }
+
+    .host-tag {
+      display: inline-flex;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #141923;
+      color: #FFFFFF;
     }
 
     .launch-footer {
@@ -442,41 +752,26 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+      margin-top: 4px;
     }
 
-    .roster-preview {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .launch-hint {
       font-size: 12px;
       color: var(--ink-secondary);
     }
 
-    .avatar-stack {
-      display: inline-flex;
+    .launch-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .avatar-mini {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      border: 2px solid var(--surface);
-      margin-left: -5px;
-    }
-
-    .avatar-mini:first-child { margin-left: 0; }
-
-    /* Messages */
+    /* Messages Feed */
     .feed {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
     }
 
@@ -491,15 +786,103 @@
     .topic-notice-meta {
       font-size: 12px;
       color: var(--ink-secondary);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .topic-notice-text {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--ink);
+    }
+
+    /* Casting & Session Roster Banner */
+    .casting-banner {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #92400E;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid #F59E0B;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .session-roster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+    }
+
+    .session-roster-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .session-roster-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .roster-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .roster-pill-btn.selected {
+      border-color: var(--pill-accent, var(--primary));
+      background: #EFF6FF;
+    }
+
+    .roster-detail-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--canvas);
+      border: 1px dashed var(--border-strong);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .roster-warning {
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--warn);
     }
 
     .msg-row {
@@ -528,7 +911,7 @@
     .msg-card {
       flex: 1;
       min-width: 0;
-      max-width: 88%;
+      max-width: 89%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 3px solid var(--accent, var(--border-strong));
@@ -546,7 +929,7 @@
 
     .msg-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 5px;
@@ -555,9 +938,10 @@
 
     .msg-author {
       display: inline-flex;
-      align-items: baseline;
-      gap: 7px;
+      align-items: center;
+      gap: 6px;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
     .msg-name {
@@ -580,7 +964,7 @@
 
     .msg-body {
       font-size: 14px;
-      line-height: 1.65;
+      line-height: 1.68;
       color: var(--ink);
       white-space: pre-wrap;
       word-break: break-word;
@@ -609,7 +993,7 @@
       color: var(--ink-secondary);
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 10px;
+      gap: 5px 9px;
       align-items: center;
     }
 
@@ -625,6 +1009,16 @@
       background: var(--surface-muted);
       color: var(--ink);
       font-weight: 600;
+    }
+
+    .debug-chaos {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 4px;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .debug-disruption {
@@ -697,14 +1091,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
       flex-wrap: wrap;
     }
 
     .control-input {
       flex: 1;
-      min-width: 180px;
+      min-width: 170px;
       padding: 8px 11px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
@@ -737,6 +1131,7 @@
       font-size: 12.5px;
       background: var(--surface);
       color: var(--ink);
+      max-width: 155px;
     }
 
     /* Runs Modal */
@@ -755,8 +1150,8 @@
     }
 
     .modal {
-      width: min(640px, 100%);
-      max-height: 80vh;
+      width: min(660px, 100%);
+      max-height: 82vh;
       background: var(--surface);
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
@@ -842,10 +1237,11 @@
       </div>
       <div class="topbar-actions">
         <span id="telemetry" class="telemetry">0 轮</span>
+        <button id="btnNewSetup" style="display:none;" title="回到开局面板重新调整话题、疯癫度与参会人数">新开配置</button>
         <button id="btnShare" title="复制局域网访问链接发给同事一起看">分享</button>
-        <button id="btnDebug" class="active" title="显示每个 AI 的失真视野与歪楼策略卡">透视</button>
+        <button id="btnDebug" class="active" title="显示每个 AI 的疯癫层级、策略卡与失真视野">透视</button>
         <button id="btnRuns" title="查看保存的会议记录">记录</button>
-        <button id="btnSettings" title="切换模型、疯癫度与参会角色">设置</button>
+        <button id="btnSettings" title="切换模型、发言间隔与当前参会角色">设置</button>
       </div>
     </header>
 
@@ -882,10 +1278,14 @@
         </div>
       </div>
 
+      <div class="personas-bar-head">
+        <span id="drawerRosterTitle">当前参会角色（点击可实时开关发言）</span>
+        <span id="drawerRosterMeta" style="font-weight:400;"></span>
+      </div>
       <div class="personas-bar" id="personasBar"></div>
 
       <div class="drawer-footer">
-        <span>提示：在左侧 Claude Code 修改 <code>config/personas.json</code> 或 <code>config/tactics.json</code> 后点右侧即可热重载。</span>
+        <span>提示：修改 <code>config/chaos-levels.json</code>、<code>personas.json</code> 或 <code>tactics.json</code> 后点右侧即可热重载。</span>
         <div style="display:flex;gap:6px;">
           <button id="btnReload">热重载配置</button>
           <button id="btnCloseDrawer">收起</button>
@@ -900,44 +1300,99 @@
 
     <main id="stage" class="stage">
       <div id="launchCard" class="launch-card">
-        <h1>把一个正经项目丢进这群人里</h1>
+        <h1>抛一个正经话题，调好疯癫度与人数开聊</h1>
         <p class="launch-desc">
-          每个角色都由独立 AI 驱动，发自内心以为自己在认真推进项目，但互相之间信息错位、答非所问、越聊越离谱——直到你亲自喊停。
+          支持 <strong>1~10 级疯癫度</strong>：最低 1 级看似顶级学术/专业推导（满屏伪公式、伪引理），一路狂飙到 10 级跨次元胡言乱语；系统会按你的话题与疯癫度自动模拟角色相关性并组建参会阵容。
         </p>
 
         <textarea
           id="topicInput"
           class="topic-input"
-          placeholder="输入你想让他们讨论的项目，例如：帮我规划一个校园二手书交易小程序，下个月上线"
+          placeholder="输入你想让他们讨论的话题，例如：证明下黎曼猜想 / 做一个校园二手书小程序"
         ></textarea>
 
         <div class="sample-row" id="sampleRow">
+          <button class="sample-chip" data-topic="证明下黎曼猜想">证明黎曼猜想</button>
           <button class="sample-chip" data-topic="做一个支持语音下单的社区外卖小程序">外卖小程序</button>
           <button class="sample-chip" data-topic="给 200 人公司设计一套 AI 绩效考核系统">AI 绩效考核</button>
           <button class="sample-chip" data-topic="开发一款给宠物猫相亲的社交 App">猫咪相亲 App</button>
-          <button class="sample-chip" data-topic="重构一套跑了十年的祖传支付系统">重构祖传支付</button>
+          <button class="sample-chip" data-topic="用现代物理学设计一台可量产的永动机">设计永动机</button>
         </div>
 
-        <div class="chaos-row">
-          <div>
-            <div class="chaos-label">疯癫度（上下文失真级别）</div>
-            <div id="chaosDesc" class="chaos-sub">3 级 · 经典驴唇不对马嘴：隐藏原议题，只看近两句并抓边缘词跑偏</div>
+        <!-- 10-Level Chaos Selector -->
+        <div class="setup-panel">
+          <div class="panel-head">
+            <span class="panel-title">疯癫等级（1 ~ 10 级）</span>
+            <span id="chaosBadge" class="level-badge">3 级 · 跨界硬套</span>
           </div>
-          <div class="chaos-steps" id="launchChaosSteps">
-            <button class="chaos-btn" data-level="1">1</button>
-            <button class="chaos-btn" data-level="2">2</button>
-            <button class="chaos-btn selected" data-level="3">3</button>
-            <button class="chaos-btn" data-level="4">4</button>
-            <button class="chaos-btn" data-level="5">5</button>
+          <div class="chaos-grid" id="launchChaosSteps"></div>
+          <div class="chaos-scale-labels">
+            <span>1 级 · 伪严谨胡说（像真论文）</span>
+            <span>6 级 · 经典驴唇</span>
+            <span>10 级 · 终极发癫</span>
+          </div>
+          <div id="chaosDesc" class="chaos-desc"></div>
+        </div>
+
+        <!-- Participant Count & Role Relevance Simulation -->
+        <div class="setup-panel">
+          <div class="panel-head">
+            <span class="panel-title">参会人数与角色相关性模拟</span>
+            <div class="mode-switch" id="rosterModeSwitch">
+              <button type="button" class="mode-btn active" data-mode="auto">按话题智能组局</button>
+              <button type="button" class="mode-btn" data-mode="preset">固定预设角色</button>
+            </div>
+          </div>
+
+          <div id="autoRosterSection">
+            <div class="count-row">
+              <div class="stepper">
+                <span style="font-size:12.5px;color:var(--ink-secondary);margin-right:2px;">启动人数</span>
+                <button type="button" id="btnCountMinus" class="stepper-btn" title="减少人数">−</button>
+                <span id="countValue" class="stepper-val">5 人</span>
+                <button type="button" id="btnCountPlus" class="stepper-btn" title="增加人数">+</button>
+              </div>
+              <div class="count-presets" id="countPresets">
+                <button type="button" class="count-chip" data-count="3">3人</button>
+                <button type="button" class="count-chip selected" data-count="5">5人</button>
+                <button type="button" class="count-chip" data-count="6">6人</button>
+                <button type="button" class="count-chip" data-count="8">8人</button>
+                <button type="button" class="count-chip" data-count="10">10人</button>
+              </div>
+            </div>
+
+            <div class="relevance-box">
+              <div class="relevance-head">
+                <span class="relevance-title">角色相关性配比预览</span>
+                <span id="relevanceSummary" class="relevance-sub"></span>
+              </div>
+              <div id="relevanceBar" class="rel-bar"></div>
+              <div id="relevanceLegend" class="rel-legend"></div>
+            </div>
+
+            <div id="previewRosterArea" class="preview-roster" style="display:none;">
+              <div class="preview-header">
+                <span id="previewMetaText">已生成专属参会阵容</span>
+                <span id="previewStaleNote" class="preview-stale" style="display:none;">话题或设置已变，重新预览或直接开会将自动刷新阵容</span>
+              </div>
+              <div id="previewRosterGrid" class="roster-grid"></div>
+            </div>
+          </div>
+
+          <div id="presetRosterSection" style="display:none;">
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">
+              从 <code>config/personas.json</code> 勾选至少 2 位固定角色参会：
+            </div>
+            <div id="launchPresetBar" class="personas-bar"></div>
           </div>
         </div>
 
         <div class="launch-footer">
-          <div class="roster-preview">
-            <div id="avatarStack" class="avatar-stack"></div>
-            <span id="rosterLabel">6 位参会 AI 就绪</span>
+          <div id="launchHint" class="launch-hint">5 位角色将按当前话题与疯癫度自动模拟相关性生成</div>
+          <div class="launch-actions">
+            <button type="button" id="btnPreviewRoster">预览/换一批阵容</button>
+            <button type="button" id="btnStart" class="btn-primary">开始开会</button>
           </div>
-          <button id="btnStart" class="btn-primary">开始开会</button>
         </div>
       </div>
 
@@ -947,22 +1402,21 @@
     <button id="btnJumpBottom" class="jump-bottom">有新发言 ↓</button>
 
     <footer id="bottombar" class="bottombar" style="display:none;">
+      <div id="castingControls" class="control-row" style="display:none;justify-content:space-between;">
+        <span id="castingStatusText" style="font-size:13px;color:var(--ink-secondary);">正在按话题与疯癫度组建参会阵容……</span>
+        <button id="btnCancelCasting" class="btn-danger">取消开会</button>
+      </div>
+
       <div id="runningControls" class="control-row" style="display:none;">
         <input
           id="interjectInput"
           class="control-input"
           type="text"
-          placeholder="插一句嘴试图拉回正题，看他们怎么瞬间带偏……"
+          placeholder="插一句嘴质疑或纠偏，看他们怎么一本正经接住……"
         />
         <button id="btnInterject">插话</button>
-        <select id="liveChaos" class="live-chaos-select" title="实时调整下一轮的疯癫度">
-          <option value="1">疯癫 1</option>
-          <option value="2">疯癫 2</option>
-          <option value="3" selected>疯癫 3</option>
-          <option value="4">疯癫 4</option>
-          <option value="5">疯癫 5</option>
-        </select>
-        <label class="inline-check" title="停止时让主持人出一份一本正经的离谱会议纪要">
+        <select id="liveChaos" class="live-chaos-select" title="实时调整下一轮的疯癫等级（1~10）"></select>
+        <label class="inline-check" title="停止时让主持人出一份一本正经的会议纪要">
           <input id="chkSummary" type="checkbox" checked />
           出纪要
         </label>
@@ -970,7 +1424,7 @@
       </div>
 
       <div id="summarizingControls" class="control-row" style="display:none;justify-content:space-between;">
-        <span style="font-size:13px;color:var(--ink-secondary);">主持人正在一本正经炮制离谱会议纪要……</span>
+        <span style="font-size:13px;color:var(--ink-secondary);">主持人正在一本正经炮制会议纪要……</span>
         <button id="btnForceStop" class="btn-danger">立即结束</button>
       </div>
 
@@ -979,8 +1433,9 @@
           id="restartTopicInput"
           class="control-input"
           type="text"
-          placeholder="输入新项目议题再开一局，或直接点继续重开……"
+          placeholder="输入新话题直接重开，或点右侧调参/换人数……"
         />
+        <button id="btnBackToSetup">调参/换阵容</button>
         <button id="btnCopyTranscript">复制记录</button>
         <button id="btnRestart" class="btn-primary">新开一局</button>
       </div>
@@ -1003,30 +1458,55 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const CHAOS_LABELS = {
-      1: '1 级 · 轻度跑偏：还记得原议题，但每个人只盯着自己的古怪执念',
-      2: '2 级 · 明显歪楼：隐约记得主题，每轮强行套用歪楼策略卡',
-      3: '3 级 · 经典驴唇不对马嘴：隐藏原议题，只看近两句并抓边缘词跑偏',
-      4: '4 级 · 信号严重断续：只听清上一句残片 + 突发会议室搅局事件',
-      5: '5 级 · 彻底胡言乱语：全员失聪式碎片接龙，一本正经天马行空',
+    const FALLBACK_CHAOS_LEVELS = [
+      { level: 1, name: '似是而非', shortTag: '伪严谨论证', badgeColor: '#1D4ED8', description: '胡说八道但极像那么回事：紧扣原议题领域，堆砌大量伪公式、伪引理、伪证明步骤', relevanceLabel: '100% 领域硬核专家', relevanceWeights: { core: 100, adjacent: 0, unrelated: 0, surreal: 0 } },
+      { level: 2, name: '硬核民科', shortTag: '偏执伪推导', badgeColor: '#0369A1', description: '仍在原专业框架内狂飙推导，夹杂民科式突破、自创公理符号与刻薄互怼', relevanceLabel: '80% 专家 + 20% 民科', relevanceWeights: { core: 80, adjacent: 20, unrelated: 0, surreal: 0 } },
+      { level: 3, name: '跨界硬套', shortTag: '学术歪楼', badgeColor: '#0F766E', description: '表面严肃研讨原议题，开始强行嫁接跨学科方法论解构核心难题', relevanceLabel: '55% 专家 + 45% 跨学科', relevanceWeights: { core: 55, adjacent: 45, unrelated: 0, surreal: 0 } },
+      { level: 4, name: '术语错频', shortTag: '行话误读', badgeColor: '#0D9488', description: '记得原议题但各自用本行业黑话曲解术语，开始明显鸡同鸭讲', relevanceLabel: '35% 专业 + 40% 跨界 + 25% 外行', relevanceWeights: { core: 35, adjacent: 40, unrelated: 25, surreal: 0 } },
+      { level: 5, name: '半懂跑偏', shortTag: '边缘词带偏', badgeColor: '#CA8A04', description: '隐约记得最初议题，频繁抓边缘词跑偏与假赞同换轨', relevanceLabel: '20% 懂行 + 35% 沾边 + 45% 外行', relevanceWeights: { core: 20, adjacent: 35, unrelated: 45, surreal: 0 } },
+      { level: 6, name: '经典驴唇', shortTag: '答非所问', badgeColor: '#D97706', description: '经典驴唇不对马嘴：隐藏原议题，只看近两句并死咬边缘词', relevanceLabel: '10% 沾边核心 + 25% 边缘 + 65% 无关', relevanceWeights: { core: 10, adjacent: 25, unrelated: 65, surreal: 0 } },
+      { level: 7, name: '执念混战', shortTag: '局部听岔', badgeColor: '#EA580C', description: '几乎全员与议题无关，出现局部听岔残片与偶发会议室搅局', relevanceLabel: '20% 沾边 + 80% 无关执念', relevanceWeights: { core: 0, adjacent: 20, unrelated: 80, surreal: 0 } },
+      { level: 8, name: '重度失真', shortTag: '电流断续', badgeColor: '#DC2626', description: '会议室音响电流断续 + 高频搅局 + 奇葩身份乱入', relevanceLabel: '10% 沾边 + 55% 无关 + 35% 荒诞', relevanceWeights: { core: 0, adjacent: 10, unrelated: 55, surreal: 35 } },
+      { level: 9, name: '平行宇宙', shortTag: '失聪接龙', badgeColor: '#BE123C', description: '全员近乎失聪，跨时代与跨物种角色凭碎词脑补宏大因果', relevanceLabel: '30% 无关 + 70% 超现实角色', relevanceWeights: { core: 0, adjacent: 0, unrelated: 30, surreal: 70 } },
+      { level: 10, name: '终极发癫', shortTag: '宇宙级胡扯', badgeColor: '#7C3AED', description: '全员跨次元魔幻阵容，彻底失聪 + 高频异象，庄重签宇宙级荒诞决议', relevanceLabel: '100% 跨次元魔幻角色', relevanceWeights: { core: 0, adjacent: 0, unrelated: 0, surreal: 100 } },
+    ];
+
+    const REL_INFO = {
+      core: { label: '核心相关', color: '#1D4ED8', bg: '#EFF6FF' },
+      adjacent: { label: '跨界沾边', color: '#0F766E', bg: '#F0FDFA' },
+      unrelated: { label: '无关异业', color: '#D97706', bg: '#FFFBEB' },
+      surreal: { label: '跨次元乱入', color: '#7C3AED', bg: '#F5F3FF' },
     };
 
     const appState = {
       status: 'idle',
       topic: '',
       chaos: 3,
+      participantCount: 5,
+      rosterMode: 'auto',
+      rosterSource: 'preset',
+      rosterWarning: null,
       driver: 'claude-cli',
       model: 'haiku',
       temperature: 1.1,
       apiBaseUrl: '',
       turnDelayMs: 1200,
+      chaosLevels: FALLBACK_CHAOS_LEVELS,
       personas: [],
+      presetPersonas: [],
       enabledPersonas: [],
+      presetEnabledIds: [],
       messages: [],
       summary: null,
       stats: { turns: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
       shareUrl: '',
       showDebug: true,
+      forceLaunchView: false,
+      selectedRosterId: null,
+      // Local preview state on launch card
+      previewRoster: null,
+      previewMeta: null, // { topic, chaos, participantCount, source }
+      previewLoading: false,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1034,12 +1514,39 @@
     const feed = $('feed');
     let stickToBottom = true;
 
+    function getLevelCfg(level = appState.chaos) {
+      const list = appState.chaosLevels?.length ? appState.chaosLevels : FALLBACK_CHAOS_LEVELS;
+      return list.find((l) => l.level === Number(level)) || list[0];
+    }
+
+    function computeSlotsClient(count, levelCfg) {
+      const keys = ['core', 'adjacent', 'unrelated', 'surreal'];
+      const weights = levelCfg?.relevanceWeights || { core: 50, adjacent: 50, unrelated: 0, surreal: 0 };
+      const sum = keys.reduce((acc, k) => acc + Math.max(0, Number(weights[k]) || 0), 0) || 100;
+      const exact = keys.map((k) => {
+        const raw = (Math.max(0, Number(weights[k]) || 0) / sum) * count;
+        const floor = Math.floor(raw);
+        return { key: k, floor, rem: raw - floor };
+      });
+      const slots = { core: 0, adjacent: 0, unrelated: 0, surreal: 0 };
+      let alloc = 0;
+      for (const e of exact) {
+        slots[e.key] = e.floor;
+        alloc += e.floor;
+      }
+      exact.sort((a, b) => b.rem - a.rem);
+      for (let i = 0; i < count - alloc; i++) {
+        slots[exact[i % exact.length].key] += 1;
+      }
+      return slots;
+    }
+
     function showToast(text) {
       const el = $('toast');
       el.textContent = text;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     async function copyText(text) {
@@ -1110,19 +1617,279 @@
       }
     }
 
+    function renderChaosControls() {
+      const levels = appState.chaosLevels?.length ? appState.chaosLevels : FALLBACK_CHAOS_LEVELS;
+      const grid = $('launchChaosSteps');
+      grid.innerHTML = '';
+      for (const item of levels) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chaos-btn ${item.level === appState.chaos ? 'selected' : ''}`;
+        btn.dataset.level = String(item.level);
+        btn.style.setProperty('--lvl-color', item.badgeColor || '#141923');
+        btn.title = `${item.level} 级 · ${item.name}（${item.shortTag}）`;
+        btn.textContent = String(item.level);
+        grid.appendChild(btn);
+      }
+
+      const sel = $('liveChaos');
+      sel.innerHTML = '';
+      for (const item of levels) {
+        const opt = document.createElement('option');
+        opt.value = String(item.level);
+        opt.textContent = `疯癫 ${item.level} · ${item.name}`;
+        sel.appendChild(opt);
+      }
+      sel.value = String(appState.chaos);
+
+      updateChaosDisplay();
+    }
+
+    function updateChaosDisplay() {
+      const cfg = getLevelCfg(appState.chaos);
+      const badge = $('chaosBadge');
+      badge.textContent = `${cfg.level} 级 · ${cfg.name}（${cfg.shortTag}）`;
+      badge.style.background = cfg.badgeColor || '#1D4ED8';
+      $('chaosDesc').textContent = cfg.description || '';
+
+      document.querySelectorAll('#launchChaosSteps .chaos-btn').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.level) === appState.chaos);
+      });
+      $('liveChaos').value = String(appState.chaos);
+
+      renderRelevanceMeter();
+      checkPreviewStale();
+      updateLaunchHint();
+    }
+
+    function renderRelevanceMeter() {
+      const cfg = getLevelCfg(appState.chaos);
+      const count = appState.participantCount;
+      const slots = computeSlotsClient(count, cfg);
+
+      $('countValue').textContent = `${count} 人`;
+      $('btnCountMinus').disabled = count <= 2;
+      $('btnCountPlus').disabled = count >= 12;
+
+      document.querySelectorAll('#countPresets .count-chip').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.count) === count);
+      });
+
+      $('relevanceSummary').textContent = cfg.relevanceLabel || '';
+
+      const bar = $('relevanceBar');
+      const legend = $('relevanceLegend');
+      bar.innerHTML = '';
+      legend.innerHTML = '';
+
+      for (const key of ['core', 'adjacent', 'unrelated', 'surreal']) {
+        const n = slots[key] || 0;
+        if (n <= 0) continue;
+        const info = REL_INFO[key];
+
+        const seg = document.createElement('div');
+        seg.className = `rel-seg ${key}`;
+        seg.style.flexGrow = String(n);
+        seg.title = `${info.label}：${n} 人`;
+        bar.appendChild(seg);
+
+        const item = document.createElement('span');
+        item.className = 'rel-legend-item';
+        item.innerHTML = `<span class="rel-dot" style="background:${info.color}"></span><span>${info.label} <strong>${n}</strong> 人</span>`;
+        legend.appendChild(item);
+      }
+    }
+
+    function isPreviewFresh() {
+      if (!appState.previewRoster || !appState.previewMeta) return false;
+      const topic = $('topicInput').value.trim();
+      return (
+        appState.previewMeta.topic === topic &&
+        appState.previewMeta.chaos === appState.chaos &&
+        appState.previewMeta.participantCount === appState.participantCount
+      );
+    }
+
+    function checkPreviewStale() {
+      const area = $('previewRosterArea');
+      if (!appState.previewRoster) {
+        area.style.display = 'none';
+        return;
+      }
+      area.style.display = 'flex';
+      $('previewStaleNote').style.display = isPreviewFresh() ? 'none' : 'inline';
+    }
+
+    function renderPreviewRoster() {
+      const area = $('previewRosterArea');
+      const grid = $('previewRosterGrid');
+      if (!appState.previewRoster || appState.previewRoster.length === 0) {
+        area.style.display = 'none';
+        return;
+      }
+      area.style.display = 'flex';
+      grid.innerHTML = '';
+
+      const meta = appState.previewMeta || {};
+      const srcLabel =
+        meta.source === 'ai' ? 'AI 定制生成' : meta.source === 'mock' ? '离线示例阵容' : '话题适配阵容';
+      $('previewMetaText').textContent = `已预览 ${appState.previewRoster.length} 人阵容（${srcLabel}）`;
+
+      for (const p of appState.previewRoster) {
+        const card = document.createElement('div');
+        card.className = 'roster-card';
+        card.style.setProperty('--card-color', p.color || '#1D4ED8');
+        card.title = `执念：${p.obsession}\n风格：${p.style}`;
+
+        const scoreStr = typeof p.relevanceScore === 'number' ? ` ${p.relevanceScore}%` : '';
+        const hostHtml = p.role === 'host' ? '<span class="host-tag">主持</span>' : '';
+
+        card.innerHTML = `
+          <div class="roster-card-top">
+            <div class="roster-card-id">
+              <span class="roster-mini-avatar" style="background:${p.color || '#1D4ED8'}"></span>
+              <span class="roster-card-name"></span>
+              ${hostHtml}
+            </div>
+            <span class="rel-pill" style="--pill-color:${p.relevanceColor || '#5A6475'};--pill-bg:${p.relevanceBg || '#F1F4F9'}"></span>
+          </div>
+          <div class="roster-card-title"></div>
+          <div class="roster-card-reason"></div>
+        `;
+        card.querySelector('.roster-mini-avatar').textContent = p.avatar || 'AI';
+        card.querySelector('.roster-card-name').textContent = p.name;
+        card.querySelector('.rel-pill').textContent = `${p.relevanceShortLabel || p.relevanceLabel || '角色'}${scoreStr}`;
+        card.querySelector('.roster-card-title').textContent = p.title;
+        card.querySelector('.roster-card-reason').textContent = p.relevanceReason || '';
+        grid.appendChild(card);
+      }
+      checkPreviewStale();
+      updateLaunchHint();
+    }
+
+    function updateRosterModeUI() {
+      const isAuto = appState.rosterMode === 'auto';
+      $('autoRosterSection').style.display = isAuto ? 'block' : 'none';
+      $('presetRosterSection').style.display = isAuto ? 'none' : 'block';
+      $('btnPreviewRoster').style.display = isAuto ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('#rosterModeSwitch .mode-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === appState.rosterMode);
+      });
+      renderPresetLaunchChips();
+      updateLaunchHint();
+    }
+
+    function updateLaunchHint() {
+      const cfg = getLevelCfg(appState.chaos);
+      if (appState.rosterMode === 'preset') {
+        $('launchHint').textContent = `已选 ${appState.presetEnabledIds.length} 位固定预设角色，按「${cfg.level} 级·${cfg.name}」开聊`;
+      } else if (isPreviewFresh()) {
+        $('launchHint').textContent = `已就绪 ${appState.previewRoster.length} 位专属角色，点「开始开会」立即开聊`;
+      } else {
+        $('launchHint').textContent = `将自动生成 ${appState.participantCount} 位角色（${cfg.relevanceLabel}）`;
+      }
+    }
+
+    function renderPresetLaunchChips() {
+      const bar = $('launchPresetBar');
+      bar.innerHTML = '';
+      const list = appState.presetPersonas || [];
+      if (appState.presetEnabledIds.length === 0 && list.length > 0) {
+        appState.presetEnabledIds = list.map((p) => p.id);
+      }
+      for (const p of list) {
+        const enabled = appState.presetEnabledIds.includes(p.id);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `persona-chip ${enabled ? 'enabled' : ''}`;
+        chip.style.setProperty('--chip-color', p.color);
+        chip.style.setProperty('--chip-bg', p.bg);
+        chip.innerHTML = `<span class="persona-chip-dot"></span><span></span><span style="opacity:.7"></span>`;
+        chip.querySelectorAll('span')[1].textContent = p.name;
+        chip.querySelectorAll('span')[2].textContent = p.title;
+        chip.addEventListener('click', () => {
+          const set = new Set(appState.presetEnabledIds);
+          if (set.has(p.id)) {
+            if (set.size <= 2) {
+              showToast('至少保留 2 位参会角色');
+              return;
+            }
+            set.delete(p.id);
+          } else {
+            set.add(p.id);
+          }
+          appState.presetEnabledIds = [...set];
+          renderPresetLaunchChips();
+          updateLaunchHint();
+        });
+        bar.appendChild(chip);
+      }
+    }
+
+    function renderDrawerPersonas() {
+      const bar = $('personasBar');
+      bar.innerHTML = '';
+      const list = appState.personas?.length ? appState.personas : appState.presetPersonas;
+      const enabledSet = new Set(appState.enabledPersonas);
+
+      $('drawerRosterTitle').textContent =
+        appState.status === 'running' || appState.status === 'stopped'
+          ? '本场参会角色（点击可实时开关发言权）'
+          : '预设角色库（config/personas.json）';
+      $('drawerRosterMeta').textContent = `启用 ${appState.enabledPersonas.length} / ${list.length} 人`;
+
+      for (const p of list) {
+        const enabled = enabledSet.has(p.id);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `persona-chip ${enabled ? 'enabled' : ''}`;
+        chip.style.setProperty('--chip-color', p.color);
+        chip.style.setProperty('--chip-bg', p.bg);
+        chip.innerHTML = `<span class="persona-chip-dot"></span><span></span><span style="opacity:.7"></span>`;
+        chip.querySelectorAll('span')[1].textContent = p.name;
+        chip.querySelectorAll('span')[2].textContent = p.title;
+        chip.addEventListener('click', () => toggleActivePersona(p.id));
+        bar.appendChild(chip);
+      }
+    }
+
+    async function toggleActivePersona(id) {
+      const set = new Set(appState.enabledPersonas);
+      if (set.has(id)) {
+        if (set.size <= 2) {
+          showToast('至少保留 2 位参会角色');
+          return;
+        }
+        set.delete(id);
+      } else {
+        set.add(id);
+      }
+      appState.enabledPersonas = [...set];
+      renderDrawerPersonas();
+      if (appState.status === 'running') {
+        await apiPost('/api/config', { enabledPersonas: appState.enabledPersonas });
+      }
+    }
+
     function updateStatusUI() {
       const pill = $('statusPill');
       const text = $('statusText');
+      const cfg = getLevelCfg(appState.chaos);
       pill.className = 'status-pill';
-      if (appState.status === 'running') {
+
+      if (appState.status === 'casting') {
+        pill.classList.add('casting');
+        text.textContent = `组建 ${appState.participantCount} 人阵容中…`;
+      } else if (appState.status === 'running') {
         pill.classList.add('running');
-        text.textContent = `开会中 · 第 ${appState.stats.turns} 轮`;
+        text.textContent = `开会中 · 第 ${appState.stats.turns} 轮 · 疯癫 ${cfg.level}`;
       } else if (appState.status === 'stopping') {
         pill.classList.add('summarizing');
         text.textContent = '正在休会…';
       } else if (appState.status === 'summarizing') {
         pill.classList.add('summarizing');
-        text.textContent = '写离谱纪要中…';
+        text.textContent = '写会议纪要中…';
       } else if (appState.status === 'stopped') {
         text.textContent = `已休会 · 共 ${appState.stats.turns} 轮`;
       } else {
@@ -1137,79 +1904,160 @@
       $('telemetry').textContent = parts.join(' · ');
 
       const hasSession = appState.messages.length > 0;
-      $('launchCard').style.display = hasSession ? 'none' : 'block';
-      feed.style.display = hasSession ? 'flex' : 'none';
-      $('bottombar').style.display = hasSession ? 'block' : 'none';
+      const showLaunch = !hasSession || (appState.status === 'stopped' && appState.forceLaunchView);
 
+      $('launchCard').style.display = showLaunch ? 'block' : 'none';
+      feed.style.display = showLaunch ? 'none' : 'flex';
+      $('bottombar').style.display = showLaunch ? 'none' : 'block';
+
+      $('btnNewSetup').style.display = hasSession && appState.status === 'stopped' ? 'inline-flex' : 'none';
+      $('btnNewSetup').textContent = showLaunch ? '回到记录' : '新开配置';
+
+      $('castingControls').style.display = appState.status === 'casting' ? 'flex' : 'none';
       $('runningControls').style.display = appState.status === 'running' ? 'flex' : 'none';
       $('summarizingControls').style.display =
         appState.status === 'summarizing' || appState.status === 'stopping' ? 'flex' : 'none';
       $('stoppedControls').style.display = appState.status === 'stopped' ? 'flex' : 'none';
 
+      $('castingStatusText').textContent = `正在根据话题与「${cfg.level} 级 · ${cfg.name}」模拟相关性，招募 ${appState.participantCount} 位参会者…`;
       $('liveChaos').value = String(appState.chaos);
       if (appState.status === 'stopped' && !$('restartTopicInput').value && appState.topic) {
-        $('restartTopicInput').placeholder = `新议题（留空则沿用：${appState.topic.slice(0, 22)}）`;
+        $('restartTopicInput').placeholder = `新话题（留空则沿用：${appState.topic.slice(0, 22)}）`;
       }
     }
 
-    function renderPersonasConfig() {
-      const bar = $('personasBar');
-      bar.innerHTML = '';
-      const stack = $('avatarStack');
-      stack.innerHTML = '';
-
-      let enabledCount = 0;
-      for (const p of appState.personas) {
-        const enabled = appState.enabledPersonas.includes(p.id);
-        if (enabled) enabledCount++;
-
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `persona-chip ${enabled ? 'enabled' : ''}`;
-        chip.style.setProperty('--chip-color', p.color);
-        chip.style.setProperty('--chip-bg', p.bg);
-        chip.innerHTML = `<span class="persona-chip-dot"></span><span>${p.name}</span><span style="opacity:.7">${p.title}</span>`;
-        chip.addEventListener('click', () => togglePersona(p.id));
-        bar.appendChild(chip);
-
-        if (enabled) {
-          const mini = document.createElement('span');
-          mini.className = 'avatar-mini';
-          mini.style.background = p.color;
-          mini.title = `${p.name}（${p.title}）`;
-          mini.textContent = p.avatar;
-          stack.appendChild(mini);
-        }
+    function createSessionRosterBanner() {
+      const cfg = getLevelCfg(appState.chaos);
+      if (appState.status === 'casting') {
+        const box = document.createElement('div');
+        box.className = 'casting-banner';
+        box.id = 'castingBanner';
+        box.innerHTML = `<span class="spinner"></span><span></span>`;
+        box.querySelectorAll('span')[1].textContent =
+          `正在根据话题「${appState.topic}」与疯癫度 ${cfg.level}/10（${cfg.name} · ${cfg.relevanceLabel}）生成 ${appState.participantCount} 位参会角色…`;
+        return box;
       }
-      $('rosterLabel').textContent = `${enabledCount} 位参会 AI 就绪`;
-    }
 
-    async function togglePersona(id) {
-      const set = new Set(appState.enabledPersonas);
-      if (set.has(id)) {
-        if (set.size <= 2) {
-          showToast('至少保留 2 位参会角色');
+      const active = appState.personas || [];
+      if (active.length === 0) return null;
+
+      const card = document.createElement('div');
+      card.className = 'session-roster-card';
+      card.id = 'sessionRosterCard';
+
+      const head = document.createElement('div');
+      head.className = 'session-roster-head';
+      const left = document.createElement('span');
+      const modeText =
+        appState.rosterMode === 'auto'
+          ? `智能相关性模拟（${cfg.relevanceLabel}）`
+          : '固定预设角色';
+      left.innerHTML = `<strong>本场参会阵容（${active.length} 人）</strong> · ${modeText}`;
+      const right = document.createElement('span');
+      right.textContent = '点击角色查看人设执念';
+      head.append(left, right);
+
+      const pillsWrap = document.createElement('div');
+      pillsWrap.className = 'session-roster-pills';
+
+      const detailBox = document.createElement('div');
+      detailBox.className = 'roster-detail-box';
+      detailBox.style.display = 'none';
+
+      const renderDetail = (p) => {
+        if (!p) {
+          detailBox.style.display = 'none';
           return;
         }
-        set.delete(id);
-      } else {
-        set.add(id);
+        detailBox.style.display = 'block';
+        const score = typeof p.relevanceScore === 'number' ? `（相关度 ${p.relevanceScore}%）` : '';
+        detailBox.innerHTML = '';
+        const l1 = document.createElement('div');
+        l1.innerHTML = `<strong></strong> · <span></span>`;
+        l1.querySelector('strong').textContent = `${p.name}（${p.title}）`;
+        l1.querySelector('span').textContent = `${p.relevanceLabel || '预设'}${score} · ${p.relevanceReason || ''}`;
+        const l2 = document.createElement('div');
+        l2.textContent = `执念滤镜：${p.obsession}`;
+        const l3 = document.createElement('div');
+        l3.textContent = `发言风格：${p.style}`;
+        detailBox.append(l1, l2, l3);
+      };
+
+      for (const p of active) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `roster-pill-btn ${appState.selectedRosterId === p.id ? 'selected' : ''}`;
+        btn.style.setProperty('--pill-accent', p.color || '#1D4ED8');
+
+        const dot = document.createElement('span');
+        dot.className = 'persona-chip-dot';
+        dot.style.background = p.color || '#1D4ED8';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.style.fontWeight = '700';
+        nameSpan.textContent = p.name;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.style.color = 'var(--ink-secondary)';
+        titleSpan.textContent = p.title;
+
+        btn.append(dot, nameSpan, titleSpan);
+
+        if (p.role === 'host') {
+          const hostBadge = document.createElement('span');
+          hostBadge.className = 'host-tag';
+          hostBadge.textContent = '主持';
+          btn.appendChild(hostBadge);
+        }
+
+        if (p.relevanceShortLabel || p.relevanceLabel) {
+          const relPill = document.createElement('span');
+          relPill.className = 'rel-pill';
+          relPill.style.setProperty('--pill-color', p.relevanceColor || '#5A6475');
+          relPill.style.setProperty('--pill-bg', p.relevanceBg || '#F1F4F9');
+          const score = typeof p.relevanceScore === 'number' ? ` ${p.relevanceScore}%` : '';
+          relPill.textContent = `${p.relevanceShortLabel || p.relevanceLabel}${score}`;
+          btn.appendChild(relPill);
+        }
+
+        btn.addEventListener('click', () => {
+          appState.selectedRosterId = appState.selectedRosterId === p.id ? null : p.id;
+          pillsWrap.querySelectorAll('.roster-pill-btn').forEach((el) => el.classList.remove('selected'));
+          if (appState.selectedRosterId === p.id) {
+            btn.classList.add('selected');
+            renderDetail(p);
+          } else {
+            renderDetail(null);
+          }
+        });
+
+        pillsWrap.appendChild(btn);
+        if (appState.selectedRosterId === p.id) {
+          renderDetail(p);
+        }
       }
-      appState.enabledPersonas = [...set];
-      renderPersonasConfig();
-      if (appState.status === 'running') {
-        await apiPost('/api/config', { enabledPersonas: appState.enabledPersonas });
+
+      card.append(head, pillsWrap, detailBox);
+
+      if (appState.rosterWarning) {
+        const warn = document.createElement('div');
+        warn.className = 'roster-warning';
+        warn.textContent = `提示：${appState.rosterWarning}`;
+        card.appendChild(warn);
       }
+
+      return card;
     }
 
     function createMessageElement(msg) {
       if (msg.role === 'topic') {
+        const cfg = getLevelCfg(appState.chaos);
         const box = document.createElement('div');
         box.className = 'topic-notice';
         box.dataset.msgId = msg.id;
         box.innerHTML = `
           <div class="topic-notice-meta">
-            <span>【项目立项议题】发起人提出</span>
+            <span>【研讨议题】发起人提出 · 疯癫 ${cfg.level}/10（${cfg.name}） · ${appState.participantCount} 人参会</span>
             <span>${formatTime(msg.createdAt)}</span>
           </div>
           <div class="topic-notice-text"></div>
@@ -1244,6 +2092,16 @@
       roleEl.textContent = msg.speakerTitle || '';
       author.append(nameEl, roleEl);
 
+      if (msg.role === 'ai' && msg.speakerRelevance) {
+        const rel = document.createElement('span');
+        rel.className = 'rel-pill';
+        rel.style.setProperty('--pill-color', msg.speakerRelevanceColor || '#5A6475');
+        rel.style.setProperty('--pill-bg', msg.speakerRelevanceBg || '#F1F4F9');
+        const scoreStr = typeof msg.speakerRelevanceScore === 'number' ? ` ${msg.speakerRelevanceScore}%` : '';
+        rel.textContent = `${msg.speakerRelevance}${scoreStr}`;
+        author.appendChild(rel);
+      }
+
       const meta = document.createElement('span');
       meta.className = 'msg-meta';
       meta.textContent = formatMsgMeta(msg);
@@ -1259,12 +2117,20 @@
       if (msg.role === 'ai' && msg.debug) {
         const dbg = document.createElement('div');
         dbg.className = 'msg-debug';
+
+        const chaosBadge = document.createElement('span');
+        chaosBadge.className = 'debug-chaos';
+        chaosBadge.style.background = msg.debug.chaosColor || '#334155';
+        chaosBadge.textContent = `疯癫 ${msg.debug.chaos}/10 · ${msg.debug.chaosName || ''}`;
+
         const badge = document.createElement('span');
         badge.className = 'debug-badge';
-        badge.textContent = `歪楼卡：${msg.debug.tacticName}`;
+        badge.textContent = `策略：${msg.debug.tacticName}`;
+
         const ctx = document.createElement('span');
         ctx.textContent = `视野：${msg.debug.visibleContext}`;
-        dbg.append(badge, ctx);
+
+        dbg.append(chaosBadge, badge, ctx);
         if (msg.debug.disruption) {
           const dis = document.createElement('span');
           dis.className = 'debug-disruption';
@@ -1287,7 +2153,7 @@
     }
 
     function renderBodyWithCursor(el, text, streaming) {
-      el.textContent = text || (streaming ? '正在酝酿一本正经的胡话…' : '');
+      el.textContent = text || (streaming ? '正在一本正经构思发言…' : '');
       if (streaming) {
         const cursor = document.createElement('span');
         cursor.className = 'cursor';
@@ -1309,19 +2175,30 @@
         `;
         card.querySelector('.btn-copy-summary').addEventListener('click', () => {
           copyText(appState.summary?.text || '');
-          showToast('已复制离谱会议纪要');
+          showToast('已复制会议纪要');
         });
         feed.appendChild(card);
       }
-      card.querySelector('.summary-title').textContent = `《离谱会议纪要》 · ${summary.speakerName}`;
+      const title = summary.title || '离谱会议纪要';
+      card.querySelector('.summary-title').textContent = `《${title}》 · ${summary.speakerName}`;
       const body = card.querySelector('.summary-body');
       renderBodyWithCursor(body, summary.text, appState.status === 'summarizing');
     }
 
     function renderAllMessages() {
       feed.innerHTML = '';
+      let rosterInserted = false;
       for (const msg of appState.messages) {
         feed.appendChild(createMessageElement(msg));
+        if (msg.role === 'topic' && !rosterInserted) {
+          const banner = createSessionRosterBanner();
+          if (banner) feed.appendChild(banner);
+          rosterInserted = true;
+        }
+      }
+      if (!rosterInserted && appState.status === 'casting') {
+        const banner = createSessionRosterBanner();
+        if (banner) feed.appendChild(banner);
       }
       if (appState.summary) {
         ensureSummaryElement(appState.summary);
@@ -1333,13 +2210,24 @@
       appState.status = snap.status || 'idle';
       appState.topic = snap.topic || '';
       appState.chaos = snap.chaos || 3;
+      appState.participantCount = snap.participantCount || 5;
+      appState.rosterMode = snap.rosterMode || 'auto';
+      appState.rosterSource = snap.rosterSource || 'preset';
+      appState.rosterWarning = snap.rosterWarning || null;
       appState.driver = snap.driver || 'claude-cli';
       appState.model = snap.model || 'haiku';
       appState.temperature = snap.temperature ?? 1.1;
       appState.apiBaseUrl = snap.apiBaseUrl || '';
       appState.turnDelayMs = snap.turnDelayMs || 1200;
+      if (Array.isArray(snap.chaosLevels) && snap.chaosLevels.length > 0) {
+        appState.chaosLevels = snap.chaosLevels;
+      }
       appState.personas = snap.personas || [];
+      appState.presetPersonas = snap.presetPersonas || snap.personas || [];
       appState.enabledPersonas = snap.enabledPersonas || appState.personas.map((p) => p.id);
+      if (appState.presetEnabledIds.length === 0 && appState.presetPersonas.length > 0) {
+        appState.presetEnabledIds = appState.presetPersonas.map((p) => p.id);
+      }
       appState.messages = snap.messages || [];
       appState.summary = snap.summary || null;
       appState.stats = snap.stats || { turns: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
@@ -1348,25 +2236,22 @@
         $('btnShare').title = `复制局域网链接：${snap.shareUrl}`;
       }
 
+      if (appState.topic && !$('topicInput').value.trim()) {
+        $('topicInput').value = appState.topic;
+      }
+
       $('cfgDriver').value = appState.driver;
       $('cfgModel').value = appState.model;
       $('cfgDelay').value = String(appState.turnDelayMs);
       $('cfgTemp').value = String(appState.temperature);
       $('cfgBaseUrl').value = appState.apiBaseUrl;
       syncDriverFields();
-      setLaunchChaosUI(appState.chaos);
-      renderPersonasConfig();
+      renderChaosControls();
+      updateRosterModeUI();
+      renderDrawerPersonas();
       renderAllMessages();
       updateStatusUI();
       if (snap.lastError) showError(snap.lastError);
-    }
-
-    function setLaunchChaosUI(level) {
-      appState.chaos = Number(level) || 3;
-      $('chaosDesc').textContent = CHAOS_LABELS[appState.chaos] || '';
-      document.querySelectorAll('#launchChaosSteps .chaos-btn').forEach((btn) => {
-        btn.classList.toggle('selected', Number(btn.dataset.level) === appState.chaos);
-      });
     }
 
     async function apiPost(url, body = {}) {
@@ -1382,27 +2267,95 @@
       return data;
     }
 
-    async function startDiscussion(topicText) {
+    async function previewRoster() {
+      const topic = $('topicInput').value.trim();
+      if (!topic) {
+        showToast('请先输入一个讨论话题，再生成对应角色');
+        $('topicInput').focus();
+        return;
+      }
+      if (appState.previewLoading) return;
+      appState.previewLoading = true;
+      const btn = $('btnPreviewRoster');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '构思阵容中…';
+      showError('');
+
+      try {
+        const res = await apiPost('/api/roster/generate', {
+          topic,
+          chaos: appState.chaos,
+          participantCount: appState.participantCount,
+          driver: $('cfgDriver').value,
+          model: $('cfgModel').value.trim(),
+          temperature: Number($('cfgTemp').value) || 1.0,
+          apiBaseUrl: $('cfgBaseUrl').value.trim(),
+          apiKey: $('cfgApiKey').value.trim(),
+        });
+        appState.previewRoster = res.personas || [];
+        appState.previewMeta = {
+          topic,
+          chaos: appState.chaos,
+          participantCount: appState.participantCount,
+          source: res.source || 'ai',
+        };
+        renderPreviewRoster();
+        if (res.warning) {
+          showToast(res.warning);
+        } else {
+          showToast(`已按「${getLevelCfg(appState.chaos).name}」生成 ${appState.previewRoster.length} 人阵容`);
+        }
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        appState.previewLoading = false;
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+
+    async function startDiscussion(topicText, { usePreviewIfFresh = true } = {}) {
       const topic = (topicText || '').trim();
       if (!topic) {
-        showToast('请先输入一个项目议题');
+        showToast('请先输入一个讨论话题');
         $('topicInput').focus();
         return;
       }
       showError('');
       stickToBottom = true;
+      appState.forceLaunchView = false;
+      appState.selectedRosterId = null;
+
+      const payload = {
+        topic,
+        chaos: appState.chaos,
+        participantCount: appState.participantCount,
+        rosterMode: appState.rosterMode,
+        driver: $('cfgDriver').value,
+        model: $('cfgModel').value.trim(),
+        turnDelayMs: Number($('cfgDelay').value) || 1200,
+        temperature: Number($('cfgTemp').value) || 1.1,
+        apiBaseUrl: $('cfgBaseUrl').value.trim(),
+        apiKey: $('cfgApiKey').value.trim(),
+      };
+
+      if (appState.rosterMode === 'preset') {
+        payload.enabledPersonas = appState.presetEnabledIds;
+      } else if (
+        usePreviewIfFresh &&
+        appState.previewRoster &&
+        appState.previewMeta &&
+        appState.previewMeta.topic === topic &&
+        appState.previewMeta.chaos === appState.chaos &&
+        appState.previewMeta.participantCount === appState.participantCount
+      ) {
+        payload.customPersonas = appState.previewRoster;
+        payload.rosterSource = appState.previewMeta.source || 'custom';
+      }
+
       try {
-        await apiPost('/api/start', {
-          topic,
-          chaos: appState.chaos,
-          driver: $('cfgDriver').value,
-          model: $('cfgModel').value.trim(),
-          turnDelayMs: Number($('cfgDelay').value) || 1200,
-          temperature: Number($('cfgTemp').value) || 1.1,
-          apiBaseUrl: $('cfgBaseUrl').value.trim(),
-          apiKey: $('cfgApiKey').value.trim(),
-          enabledPersonas: appState.enabledPersonas,
-        });
+        await apiPost('/api/start', payload);
       } catch (err) {
         showError(err.message);
       }
@@ -1419,6 +2372,24 @@
       appState.showDebug = !appState.showDebug;
       document.body.classList.toggle('hide-debug', !appState.showDebug);
       $('btnDebug').classList.toggle('active', appState.showDebug);
+    });
+
+    $('btnNewSetup').addEventListener('click', () => {
+      appState.forceLaunchView = !appState.forceLaunchView;
+      if (appState.forceLaunchView && appState.topic) {
+        $('topicInput').value = appState.topic;
+        checkPreviewStale();
+        updateLaunchHint();
+      }
+      updateStatusUI();
+    });
+
+    $('btnBackToSetup').addEventListener('click', () => {
+      appState.forceLaunchView = true;
+      if (appState.topic) $('topicInput').value = appState.topic;
+      checkPreviewStale();
+      updateLaunchHint();
+      updateStatusUI();
     });
 
     $('btnSettings').addEventListener('click', () => {
@@ -1442,7 +2413,7 @@
     $('btnReload').addEventListener('click', async () => {
       try {
         await apiPost('/api/reload');
-        showToast('已热重载角色与歪楼策略配置');
+        showToast('已热重载疯癫等级、角色与策略配置');
       } catch (err) {
         showError(err.message);
       }
@@ -1454,14 +2425,46 @@
       const btn = e.target.closest('.sample-chip');
       if (!btn) return;
       $('topicInput').value = btn.dataset.topic;
+      checkPreviewStale();
+      updateLaunchHint();
       $('topicInput').focus();
+    });
+
+    $('topicInput').addEventListener('input', () => {
+      checkPreviewStale();
+      updateLaunchHint();
     });
 
     $('launchChaosSteps').addEventListener('click', (e) => {
       const btn = e.target.closest('.chaos-btn');
       if (!btn) return;
-      setLaunchChaosUI(btn.dataset.level);
+      appState.chaos = Number(btn.dataset.level) || 3;
+      updateChaosDisplay();
     });
+
+    $('rosterModeSwitch').addEventListener('click', (e) => {
+      const btn = e.target.closest('.mode-btn');
+      if (!btn) return;
+      appState.rosterMode = btn.dataset.mode;
+      updateRosterModeUI();
+    });
+
+    function setParticipantCount(n) {
+      appState.participantCount = Math.max(2, Math.min(12, Number(n) || 5));
+      renderRelevanceMeter();
+      checkPreviewStale();
+      updateLaunchHint();
+    }
+
+    $('btnCountMinus').addEventListener('click', () => setParticipantCount(appState.participantCount - 1));
+    $('btnCountPlus').addEventListener('click', () => setParticipantCount(appState.participantCount + 1));
+    $('countPresets').addEventListener('click', (e) => {
+      const btn = e.target.closest('.count-chip');
+      if (!btn) return;
+      setParticipantCount(btn.dataset.count);
+    });
+
+    $('btnPreviewRoster').addEventListener('click', previewRoster);
 
     $('btnStart').addEventListener('click', () => startDiscussion($('topicInput').value));
     $('topicInput').addEventListener('keydown', (e) => {
@@ -1493,10 +2496,12 @@
 
     $('liveChaos').addEventListener('change', async () => {
       const level = Number($('liveChaos').value);
-      setLaunchChaosUI(level);
+      appState.chaos = level;
+      updateChaosDisplay();
       try {
         await apiPost('/api/config', { chaos: level });
-        showToast(`下一轮起切到疯癫度 ${level}`);
+        const cfg = getLevelCfg(level);
+        showToast(`下一轮起切到疯癫 ${level}/10 · ${cfg.name}`);
       } catch (err) {
         showError(err.message);
       }
@@ -1505,6 +2510,14 @@
     $('btnStop').addEventListener('click', async () => {
       try {
         await apiPost('/api/stop', { generateSummary: $('chkSummary').checked });
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    $('btnCancelCasting').addEventListener('click', async () => {
+      try {
+        await apiPost('/api/stop', { generateSummary: false });
       } catch (err) {
         showError(err.message);
       }
@@ -1521,7 +2534,8 @@
     $('btnRestart').addEventListener('click', () => {
       const next = $('restartTopicInput').value.trim() || appState.topic;
       $('restartTopicInput').value = '';
-      startDiscussion(next);
+      $('topicInput').value = next;
+      startDiscussion(next, { usePreviewIfFresh: false });
     });
 
     $('restartTopicInput').addEventListener('keydown', (e) => {
@@ -1532,12 +2546,17 @@
     });
 
     $('btnCopyTranscript').addEventListener('click', () => {
-      const lines = [`# 驴唇不对马嘴会议记录：${appState.topic}`, ''];
+      const cfg = getLevelCfg(appState.chaos);
+      const lines = [
+        `# 驴唇不对马嘴会议记录：${appState.topic}`,
+        `- 疯癫度：${cfg.level}/10（${cfg.name}） | 参会人数：${appState.participantCount} 人`,
+        '',
+      ];
       for (const m of appState.messages) {
-        lines.push(`**${m.speakerName}**：${m.text}`);
+        lines.push(`**${m.speakerName}（${m.speakerTitle || ''}）**：${m.text}`);
       }
       if (appState.summary?.text) {
-        lines.push('', `## 离谱会议纪要`, appState.summary.text);
+        lines.push('', `## ${appState.summary.title || '会议纪要'}`, appState.summary.text);
       }
       copyText(lines.join('\n'));
       showToast('已复制完整 Markdown 会议记录');
@@ -1585,6 +2604,10 @@
       if (e.target === $('runsModal')) $('runsModal').classList.remove('open');
     });
 
+    // Initial render before SSE arrives
+    renderChaosControls();
+    updateRosterModeUI();
+
     // Connect SSE stream
     function connectSSE() {
       const es = new EventSource('/api/events');
@@ -1595,23 +2618,43 @@
 
       es.addEventListener('session_started', (e) => {
         const { snapshot } = JSON.parse(e.data);
+        appState.forceLaunchView = false;
         showError('');
         applySnapshot(snapshot);
       });
 
+      es.addEventListener('casting_done', (e) => {
+        const { snapshot, warning } = JSON.parse(e.data);
+        applySnapshot(snapshot);
+        if (warning) showToast(warning);
+      });
+
       es.addEventListener('config_reloaded', (e) => {
         const snap = JSON.parse(e.data);
-        appState.personas = snap.personas;
-        appState.enabledPersonas = snap.enabledPersonas;
-        renderPersonasConfig();
+        if (Array.isArray(snap.chaosLevels) && snap.chaosLevels.length > 0) {
+          appState.chaosLevels = snap.chaosLevels;
+        }
+        appState.personas = snap.personas || [];
+        appState.presetPersonas = snap.presetPersonas || snap.personas || [];
+        appState.enabledPersonas = snap.enabledPersonas || [];
+        renderChaosControls();
+        renderPresetLaunchChips();
+        renderDrawerPersonas();
       });
 
       es.addEventListener('config_updated', (e) => {
         const patch = JSON.parse(e.data);
-        if (patch.chaos) setLaunchChaosUI(patch.chaos);
+        if (patch.chaos) {
+          appState.chaos = patch.chaos;
+          updateChaosDisplay();
+        }
+        if (patch.participantCount) {
+          appState.participantCount = patch.participantCount;
+          renderRelevanceMeter();
+        }
         if (patch.enabledPersonas) {
           appState.enabledPersonas = patch.enabledPersonas;
-          renderPersonasConfig();
+          renderDrawerPersonas();
         }
         updateStatusUI();
       });
